@@ -19,14 +19,9 @@ Descripción breve de la mejora y por qué aportaría valor.
 
 ---
 
-<!-- Ejemplo (borrar cuando haya entradas reales):
+### [MEJORA-01] Copia de seguridad de todos los documentos
+**Área:** UX
+**Prioridad estimada:** Alta
+**Origen:** Los textos dependen del almacenamiento del navegador
 
-### [MEJORA-01] Modo oscuro
-**Área:** Frontend
-**Prioridad estimada:** Media
-**Origen:** Petición recurrente durante beta
-
-Implementar dark mode usando las variables CSS del design system.
-Ya está parcialmente preparado con las variables de color semánticas.
-
--->
+Descargar todos los documentos y notas en un archivo y poder recuperarlos en otro dispositivo.

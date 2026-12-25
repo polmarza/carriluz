@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Carriluz</title>
+    <meta name="description" content="Escribe sin distracciones, a la luz de un carrito de máquina de escribir." />
+    <meta property="og:title" content="Carriluz" />
+    <meta property="og:description" content="Escribe sin distracciones, a la luz de un carrito de máquina de escribir." />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#bfc4cf" />
+    <script src="/theme.js"></script>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div class="bed" aria-hidden="true"></div>
+      <div class="beam" aria-hidden="true"></div>
+
+      <main id="scroller">
+        <div class="sheet">
+          <textarea id="text" data-label="write" data-hint="placeholder" spellcheck="true" autocapitalize="sentences" rows="1"></textarea>
+          <div id="mirror" aria-hidden="true"></div>
+        </div>
+      </main>
+
+      <div class="rail" aria-hidden="true"></div>
+      <div class="carriage" aria-hidden="true">
+        <div class="guide"></div>
+        <div class="body"></div>
+      </div>
+
+      <header class="bar">
+        <p id="count"></p>
+        <button id="lamp" type="button" data-label="lamp">
+          <svg viewBox="0 0 24 24"><path d="M8 4h8l3 8H5zM12 12v7M8 20h8" /></svg>
+        </button>
+        <button id="sound" type="button" data-label="sound">
+          <svg viewBox="0 0 24 24"><path d="M4 10v4h3l5 4V6l-5 4z" /><path class="on" d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11" /><path class="off" d="m16 10 4 4m0-4-4 4" /></svg>
+        </button>
+        <button id="notes-open" type="button" data-label="notes" aria-expanded="false" aria-controls="notes">
+          <svg viewBox="0 0 24 24"><path d="m5 19 1-4L16 5l3 3L9 18zM14 7l3 3" /></svg>
+        </button>
+        <button id="menu-open" type="button" data-label="menu" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9" /></svg>
+        </button>
+      </header>
+
+      <p id="warning" role="alert" hidden></p>
+
+      <aside id="notes" data-label="notes" hidden>
+        <div class="head">
+          <h2 data-text="notes"></h2>
+          <button id="notes-close" type="button" data-label="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+        </div>
+        <textarea id="notes-text" data-label="notes" data-hint="notesHint"></textarea>
+      </aside>
+    </div>
+
+    <dialog id="menu" data-label="menu">
+      <div class="head">
+        <h2 data-text="documents"></h2>
+        <button id="menu-close" type="button" data-label="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+      </div>
+      <ul id="docs"></ul>
+      <button id="new" type="button" class="wide" data-text="newDoc"></button>
+
+      <h2 data-text="download"></h2>
+      <div class="pair">
+        <button id="save-txt" type="button" class="wide">.txt</button>
+        <button id="save-md" type="button" class="wide">.md</button>
+      </div>
+      <p class="small" data-text="local"></p>
+
+      <h2 data-text="settings"></h2>
+      <fieldset>
+        <legend data-text="paper"></legend>
+        <label><input type="radio" name="theme" value="light" /><span data-text="light"></span></label>
+        <label><input type="radio" name="theme" value="dark" /><span data-text="dark"></span></label>
+      </fieldset>
+      <fieldset>
+        <legend data-text="language"></legend>
+        <label><input type="radio" name="lang" value="es" /><span lang="es">Español</span></label>
+        <label><input type="radio" name="lang" value="en" /><span lang="en">English</span></label>
+      </fieldset>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

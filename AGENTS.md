@@ -13,11 +13,7 @@ dice "carga `/feature`", en Claude Code se lanza con `/feature`; con otro agente
 Antes de hacer cualquier cosa, comprueba el estado del repositorio:
 
 1. Lee todos los archivos de `docs/`.
-2. **Si existe `.template/`, o si los documentos están vacíos o solo tienen comentarios**, el
-   proyecto no está inicializado. No escribas código ni rellenes nada por tu cuenta: carga
-   **`/init-proyecto`** y síguela. Si había contenido y `.template/` sigue ahí, la inicialización
-   quedó a medias: avisa al usuario y ofrécete a completarla.
-3. Mira `docs/features/`. Si hay alguna ficha en estado **En construcción**, ahí está el trabajo a
+2. Mira `docs/features/`. Si hay alguna ficha en estado **En construcción**, ahí está el trabajo a
    medias: léela antes de proponer nada nuevo.
 
 Si algo no cuadra (falta configuración, los tests no arrancan, hay fichas colgadas),
@@ -27,8 +23,9 @@ Si algo no cuadra (falta configuración, los tests no arrancan, hay fichas colga
 
 ## Documentación
 
-`docs/` tiene ocho archivos, pero **no todos los proyectos necesitan los ocho**; qué documentos
-aplican según el tamaño y en qué orden se rellenan está en **`/documentacion`**.
+`docs/` tiene solo los documentos que este proyecto necesita; cuáles aplican según el tamaño y en qué
+orden se rellenan está en **`/documentacion`**. No hay `business.md`, `roadmap.md` ni `user-flows.md`
+a propósito: es un sitio pequeño, sin cuentas ni monetización.
 
 - `prd.md` y `architecture.md` no se saltan nunca.
 - Un documento que no aplique **se borra**, no se deja vacío: un archivo con solo comentarios es
@@ -38,23 +35,6 @@ aplican según el tamaño y en qué orden se rellenan está en **`/documentacion
   faltan en ese momento, no al final.
 
 `docs/features/` es aparte: no describe el proyecto, sino cada unidad de trabajo acordada.
-
----
-
-## Inicialización del proyecto (una sola vez)
-
-Esta plantilla se distribuye con documentación que habla **de la plantilla**, no del proyecto.
-En cuanto los documentos de `docs/` estén rellenos, conviértela en el repo de *este* proyecto.
-Hazlo por iniciativa propia, sin esperar a que el usuario lo pida.
-
-El proceso entero —rellenar `docs/` y después README, `AGENTS.md`, licencia, `.env.example`, MCPs,
-changelog y borrado de `.template/`— vive en la skill **`/init-proyecto`**. Cárgala y síguela
-entera; no la reconstruyas de memoria.
-
-**Regla general:** después de la inicialización, ningún archivo del repo debe describirse a sí
-mismo como plantilla ni explicar cómo usar la plantilla. Toda la documentación habla del
-producto que se está construyendo. Si más adelante encuentras un resto de la plantilla en
-cualquier archivo, corrígelo en esa misma sesión.
 
 ---
 
@@ -89,81 +69,50 @@ El procedimiento completo —comprobar lo ya configurado, elegir alcance (`user`
 
 ## Descripción del proyecto
 
-<!-- Escribe aquí 3-4 líneas que expliquen qué es este proyecto, qué problema resuelve y para quién.
-     Ejemplo:
-     "Plataforma web para que coleccionistas de vinilos cataloguen y compartan sus colecciones.
-     Usuario objetivo: adultos 25-45 con colecciones físicas que quieren digitalizar su catálogo.
-     Stack principal: Next.js + Supabase + Vercel." -->
+Web instalable para escribir sin distracciones: un carrito con lámpara sigue al cursor, el papel sube
+en cada línea y las teclas suenan. Para quien escribe textos largos en ordenador o móvil. Sin cuentas
+ni servidor: los textos viven en el navegador.
 
-**Nombre:** <!-- nombre-del-proyecto -->
-**Descripción:** <!-- una frase -->
-**Estado actual:** <!-- En desarrollo / Beta / Producción -->
+**Nombre:** Carriluz
+**Descripción:** Escribir sin distracciones, a la luz de un carrito de máquina de escribir.
+**Estado actual:** En desarrollo
 
 ---
 
 ## Stack tecnológico
 
-<!-- Completa esto con el stack real del proyecto.
-     Ejemplo:
-     - Framework: Next.js 14 (App Router)
-     - Base de datos: Supabase (PostgreSQL + Auth + Storage)
-     - Estilos: Tailwind CSS + shadcn/ui
-     - Despliegue: Vercel
-     - Pagos: Stripe
-     - Email: Resend -->
-
-- Framework: <!-- ... -->
-- Base de datos: <!-- ... -->
-- Estilos: <!-- ... -->
-- Despliegue: <!-- ... -->
-- Otras integraciones: <!-- ... -->
+- Framework: ninguno; TypeScript y Vite
+- Base de datos: ninguna; `localStorage`
+- Estilos: CSS con variables, en `src/styles.css`
+- Despliegue: Vercel, sitio estático
+- Otras integraciones: ninguna
 
 ---
 
 ## Estructura de carpetas
 
-<!-- Documenta aquí la estructura real del proyecto una vez inicializado.
-     Ejemplo:
-     src/
-     ├── app/          → rutas (App Router)
-     ├── components/   → componentes reutilizables
-     ├── lib/          → utilidades, clientes de servicios externos
-     ├── hooks/        → custom hooks
-     └── types/        → tipos TypeScript compartidos
-     
-     docs/             → documentación del proyecto (ver sección anterior)
-     docs/features/    → fichas de las features acordadas, con su tabla de cobertura
-     changelog/        → registro de cambios (ver protocolo más abajo)
-     mejoras/          → ideas futuras no implementadas -->
+La de código está en `docs/architecture.md`. Además:
+
+```
+docs/             → documentación del proyecto
+docs/features/    → fichas de las features acordadas, con su tabla de cobertura
+changelog/        → registro de cambios
+mejoras/          → ideas futuras no implementadas
+```
 
 ---
 
 ## Convenciones de código
 
-<!-- Define aquí las reglas de estilo específicas del proyecto.
-     Ejemplo:
-     - TypeScript estricto. No usar `any`.
-     - Componentes en PascalCase, archivos en kebab-case.
-     - Toda función async debe manejar errores explícitamente.
-     - No usar `console.log` en producción.
-     - Comentarios en español. -->
-
 - Gestor de paquetes: pnpm v11. No usar npm ni yarn.
-- Idioma de comentarios y variables: <!-- español / inglés -->
-- Nombrado de componentes: <!-- PascalCase -->
-- Nombrado de archivos: <!-- kebab-case -->
-- <!-- Añade más reglas según el proyecto -->
+- TypeScript estricto. Identificadores en inglés; comentarios, documentación y tests en español.
+- Clases en PascalCase; archivos en minúsculas.
+- Los textos de la interfaz van en `src/i18n.ts`, siempre en los dos idiomas.
+- La lógica que no toca el DOM va en `src/text.ts` o `src/store.ts`, con test unitario.
 
 ---
 
 ## Qué NO hacer
-
-<!-- Lista de antipatrones específicos de este proyecto.
-     Ejemplo:
-     - No modificar el esquema de Supabase directamente desde el cliente; usar migraciones.
-     - No almacenar tokens en localStorage; usar cookies httpOnly.
-     - No crear componentes nuevos sin consultar docs/design-system.md primero.
-     - No hacer fetch directo a APIs externas desde componentes; usar server actions o route handlers. -->
 
 - No usar `npm` ni `yarn`. Siempre `pnpm` (v11).
 - No escribir claves ni tokens reales en `.mcp.json`: el archivo se commitea. Usa `${VARIABLE}` y
@@ -177,7 +126,9 @@ El procedimiento completo —comprobar lo ya configurado, elegir alcance (`user`
 - No meter procedimientos en este archivo ni crear archivos en `.claude/commands/` (formato
   heredado). Un procedimiento nuevo es una skill en `.claude/skills/<nombre>/SKILL.md`, con una
   `description` que diga qué hace y cuándo usarla: Claude la carga sola cuando toca.
-- <!-- ... -->
+- No añadir peticiones a terceros, analítica ni fuentes remotas: la privacidad es parte del producto.
+- No basar nada en `keydown` para saber qué se ha escrito: en Android no llega. Usar `input`.
+- No cambiar `field.value` mientras se escribe: rompe el deshacer del navegador.
 
 ---
 
@@ -239,15 +190,14 @@ poner, pregunta — no lo dejes en blanco. El formato y el detalle de qué valid
 
 Cada vez que hagas un cambio importante:
 
-1. **Entrada en `changelog/`**, con `/changelog`. Mientras exista `.template/`, los cambios sobre el
-   andamiaje van a `.template/changelog/`.
+1. **Entrada en `changelog/`**, con `/changelog`.
 2. **Actualiza en la misma sesión la documentación que el cambio deja desfasada:** `docs/` (datos,
-   diseño, arquitectura o MCP, PRD y roadmap si el alcance cambia), la ficha de la feature
+   diseño, arquitectura o MCP, PRD si el alcance cambia), la ficha de la feature
    (**Verificada** al cerrarla, y su tabla si el alcance cambia a mitad) y el `README.md` si
    cambia cómo se instala o usa el proyecto.
 3. **`/security-review`** antes de mergear a producción, o cuando el usuario lo pida.
 
-**Los PRs los crea el agente, no el usuario**: así la plantilla llega rellena. Rellena
+**Los PRs los crea el agente, no el usuario**: así la descripción llega completa. Rellena
 `.github/pull_request_template.md` **entera**; lleva las instrucciones de cada sección. Dos reglas
 que no se negocian:
 
@@ -268,9 +218,3 @@ Usa `/mejora` para añadir una entrada al backlog sin interrumpir el flujo de tr
 
 Si la carpeta `mejoras/` no existe, créala.
 
----
-
-## Notas adicionales
-
-<!-- Cualquier otra instrucción específica del proyecto que no encaje en las secciones anteriores.
-     Ejemplos: credenciales de entorno necesarias, comandos de desarrollo, quirks conocidos del stack. -->

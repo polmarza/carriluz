@@ -1,108 +1,88 @@
 # Product Requirements Document (PRD)
 
-<!-- Fuente de verdad sobre qué construimos y por qué.
-     Actualizar este archivo cuando cambie el alcance, las funcionalidades o el usuario objetivo.
-     Si algo se mueve a "fuera de alcance", no borrar: mover a la sección correspondiente. -->
-
----
-
 ## Resumen ejecutivo
 
-<!-- 2-3 párrafos que expliquen el producto a alguien que no lo conoce.
-     Qué es, para quién, por qué existe ahora. -->
+Carriluz es una web instalable para escribir sin distracciones, con el tacto de una máquina de
+escribir. La línea en la que escribes se apoya en un carril; sobre él, un carrito sigue al cursor y
+lleva una lámpara que ilumina el papel. Al cambiar de línea, el papel sube. Cada tecla suena.
 
----
+Funciona sin conexión, sin cuenta y sin servidor: los textos se quedan en el dispositivo de quien
+escribe. El código es abierto.
 
 ## Problema que resuelve
 
-<!-- Describir el problema desde la perspectiva del usuario, no desde la solución técnica. -->
-
----
+Los editores habituales invitan a corregir, dar formato y saltar de un lado a otro. Ponerse a
+escribir cuesta, y seguir escribiendo cuesta más. Carriluz deja a la vista una sola cosa, la línea
+actual, y da una respuesta física y agradable a cada pulsación.
 
 ## Usuario objetivo
 
-<!-- Describir quién es el usuario principal.
-     Si hay varios perfiles de usuario, describir cada uno por separado.
-     Incluir persona si se ha definido:
-     - Nombre ficticio
-     - Edad, contexto
-     - Motivación principal
-     - Frustración principal que este producto resuelve -->
-
----
+Personas que escriben texto largo (relato, diario, newsletter, borradores) en un ordenador o en
+el móvil y quieren un sitio tranquilo para el primer borrador. No necesitan saber nada técnico.
 
 ## Funcionalidades core (MoSCoW)
 
-<!-- Priorizar con:
-     - MUST: imprescindible para el MVP
-     - SHOULD: importante pero no bloqueante
-     - COULD: deseable si hay tiempo
-     - WON'T: explícitamente fuera de alcance en esta versión
-
-     Cada funcionalidad lleva dos cosas obligatorias:
-
-     1. UN IDENTIFICADOR ESTABLE — `M-01`, `S-01`, `C-01`. Es el nombre por el que la
-        funcionalidad se cita en el resto del repo: en la ficha de `docs/features/`, en el
-        changelog, en el PR y en el nombre del test. Nunca se reutiliza ni se renumera: si una
-        funcionalidad se cae, su ID se queda vacante.
-
-     2. UN CRITERIO DE ACEPTACIÓN COMPROBABLE — redactado como
-        "Dado [contexto], cuando [acción], entonces [resultado observable]".
-
-     El criterio no es literatura: es lo que después se convierte en aserción del test. Por eso
-     el "entonces" tiene que ser algo que se pueda mirar y decir sí o no (un mensaje visible, una
-     redirección, un registro creado), no un adjetivo. "Entonces la experiencia es fluida" no vale.
-     Añade el caso negativo siempre que el fallo sea previsible: es donde se esconden los bugs.
-
-     Sin criterio de aceptación, "hecho" acaba siendo una opinión, y con agentes de por medio
-     acaba siendo la del agente.
-
-     Ejemplo:
-
-     ### MUST
-     - **[M-01] Registro con email** — Dado un visitante sin cuenta, cuando envía un email válido
-       y una contraseña de 8+ caracteres, entonces recibe email de confirmación y accede al
-       dashboard vacío.
-       *Negativo:* dado un email ya registrado, cuando lo envía, entonces ve un error inline y no
-       se crea ninguna cuenta. -->
-
 ### MUST
-- <!-- **[M-01] Título** — Dado ..., cuando ..., entonces ... -->
+- **[M-01] Escribir sobre el carril** — Dado un documento abierto, cuando escribo, entonces el texto
+  aparece en la línea apoyada en el carril, y esa línea se mantiene a la misma altura de la pantalla
+  mientras las anteriores suben. *Negativo:* tildes, eñes, emojis y pegar texto no descolocan la línea.
+- **[M-02] Carrito que sigue al cursor** — Dado un texto, cuando escribo, borro o muevo el cursor,
+  entonces el carrito queda bajo la posición del cursor, también tras cambiar el tamaño de la ventana.
+- **[M-03] Lámpara** — Dada la lámpara encendida, cuando el carrito se mueve, entonces el haz de luz
+  cálida sale de él y se mueve con él; con un botón se apaga y se enciende.
+- **[M-04] Sonido de tecleo** — Dado el sonido activado, cuando pulso una tecla, entonces suena un
+  golpe con ligeras variaciones, y suenan distinto el espacio, el borrado y el cambio de línea.
+  *Negativo:* silenciado, no suena nada.
+- **[M-05] Guardado automático** — Dado un texto escrito, cuando recargo o cierro y vuelvo a abrir,
+  entonces el texto sigue ahí. *Negativo:* si el navegador no permite guardar, se ve un aviso.
+- **[M-06] Exportar** — Dado un documento, cuando pulso exportar, entonces descargo un archivo `.txt`
+  o `.md` con el texto exacto.
+- **[M-07] Instalable y sin conexión** — Dada una primera visita, cuando corto la conexión y vuelvo a
+  abrir, entonces la app carga y permite escribir.
+- **[M-08] Uso en el móvil** — Dado un teléfono, cuando toco el papel y se abre el teclado, entonces
+  la línea que escribo, el carrito y los botones quedan a la vista por encima del teclado, sin
+  desplazamiento horizontal ni zoom automático.
 
 ### SHOULD
-- <!-- **[S-01] Título** — Dado ..., cuando ..., entonces ... -->
+- **[S-01] Contador de palabras** — Dado un texto, cuando escribo, entonces el número de palabras
+  visible coincide con el del texto.
+- **[S-02] Notas de escritura** — Dado un documento, cuando abro el panel de notas y escribo, entonces
+  las notas se guardan con ese documento y no aparecen en el texto exportado.
+- **[S-03] Varios documentos** — Dados varios documentos, cuando elijo otro, entonces se abre con su
+  texto y sus notas. *Negativo:* borrar uno pide confirmación.
+- **[S-04] Papel claro y oscuro** — Dado un tema elegido, cuando recargo, entonces se mantiene.
+- **[S-05] Español e inglés** — Dado el idioma del navegador, cuando abro la app, entonces la interfaz
+  sale en español o, para el resto de idiomas, en inglés; se puede cambiar a mano.
 
 ### COULD
-- <!-- **[C-01] Título** — Dado ..., cuando ..., entonces ... -->
+- **[C-01] Solo hacia delante** — Dado el modo activado, cuando pulso borrar, entonces no se borra nada.
+- **[C-02] Meta de palabras** — Dada una meta, cuando la alcanzo, entonces suena la campanilla.
 
 ### WON'T (esta versión)
-- <!-- ... -->
-
-<!-- Las WON'T no llevan ID ni criterio: no se van a construir. Si alguna entra más adelante,
-     se le asigna ID nuevo al moverla de sección. -->
-
----
+- Cuentas, sincronización entre dispositivos o colaboración.
+- App de escritorio con instalador.
+- Formato enriquecido, imágenes o exportar a PDF.
+- App en App Store o Google Play: en el móvil se instala desde el navegador.
 
 ## Flujos de usuario principales
 
-<!-- Describir narrativamente los flujos más importantes.
-     No hace falta diagramas aquí (van en architecture.md si se necesitan).
-     Ejemplo:
-     
-     **Flujo de registro:**
-     El usuario llega a la landing, hace clic en "Crear cuenta", introduce email y contraseña,
-     recibe email de confirmación, confirma y accede al dashboard vacío. -->
+**Primera vez.** Abre el enlace, ve el papel con el carrito esperando y empieza a teclear. No hay
+registro ni tutorial.
 
----
+**Volver.** Abre la app, encuentra el último documento con el cursor donde lo dejó y sigue.
+
+**Llevarse el texto.** Exporta a `.txt` o `.md` y continúa en su editor.
 
 ## Requisitos no funcionales
 
-<!-- Rendimiento, accesibilidad, SEO, internacionalización, seguridad, etc.
-     Solo los que sean relevantes para este proyecto. -->
-
----
+- **Privacidad:** ninguna petición a terceros ni analítica; las fuentes van incluidas en la app.
+- **Fluidez:** la luz y el carrito se animan sin retrasar la aparición de las letras.
+- **Accesibilidad:** controles usables con teclado y con nombre accesible; si el sistema pide reducir
+  el movimiento, el carrito y el papel saltan sin animación.
+- **Navegadores:** versiones actuales de Chrome, Edge, Safari y Firefox en escritorio; Safari en iOS y
+  Chrome en Android.
 
 ## Fuera de alcance (explícito)
 
-<!-- Lista de cosas que se han discutido y decidido NO incluir.
-     Tenerlas escritas evita reabrir decisiones ya tomadas. -->
+- Copiar la marca, el código, los sonidos o los gráficos de la app que inspiró el proyecto. Los
+  sonidos se generan por código y los gráficos son propios.

@@ -1,0 +1,537 @@
+@import '@fontsource/courier-prime/latin-400.css';
+@import '@fontsource/courier-prime/latin-ext-400.css';
+@import '@fontsource/courier-prime/latin-700.css';
+
+:root {
+  --day: #eceef1;
+  --dusk: #bfc4cf;
+  --ink: #1f2228;
+  --glow: #ffefc6;
+  --metal: #3b3f49;
+  --shell: #d9dce3;
+  --shell-edge: #8b909d;
+  --ribbon: #a3271f;
+  --past: 0.74;
+  --size: 20px;
+  --line: 34px;
+  --x: 50vw;
+  --vh: 100dvh;
+  --top: 0px;
+  --rail: 66dvh;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --day: #1b1e25;
+  --dusk: #13161c;
+  --ink: #dfdcd3;
+  --glow: #8a6a35;
+  --metal: #4a4f5b;
+  --shell: #5b606d;
+  --shell-edge: #8a90a0;
+  --ribbon: #f08a7c;
+  --past: 0.66;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--paper);
+}
+
+:root {
+  --paper: var(--day);
+}
+
+:root[data-lamp='on'] {
+  --paper: var(--dusk);
+}
+
+body {
+  color: var(--ink);
+  font: 15px/1.5 'Courier Prime', 'Courier New', monospace;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--vh);
+  transform: translateY(var(--top));
+  overflow: hidden;
+  background: var(--paper);
+  transition: background-color 0.5s;
+}
+
+/* Lo que queda bajo el carril: la máquina, un punto más clara que el papel en penumbra. */
+.bed {
+  position: absolute;
+  inset: var(--rail) 0 0;
+  background: color-mix(in srgb, var(--shell) 45%, transparent);
+}
+
+/* ── Luz ── */
+.beam {
+  --w: min(1100px, 190vw);
+  --h: min(var(--rail), 620px);
+  position: absolute;
+  left: 0;
+  top: calc(var(--rail) - var(--h));
+  width: var(--w);
+  height: var(--h);
+  transform: translateX(calc(var(--x) - var(--w) / 2));
+  background: radial-gradient(
+    ellipse 50% 100% at 50% 100%,
+    var(--glow) 0%,
+    color-mix(in srgb, var(--glow) 88%, transparent) 22%,
+    color-mix(in srgb, var(--glow) 58%, transparent) 45%,
+    color-mix(in srgb, var(--glow) 24%, transparent) 70%,
+    color-mix(in srgb, var(--glow) 7%, transparent) 88%,
+    transparent 100%
+  );
+  -webkit-mask-image: conic-gradient(from -74deg at 50% 100%, transparent, #000 17deg, #000 131deg, transparent 148deg);
+  mask-image: conic-gradient(from -74deg at 50% 100%, transparent, #000 17deg, #000 131deg, transparent 148deg);
+  opacity: 0;
+  transition:
+    transform 0.16s ease-out,
+    opacity 0.5s;
+  pointer-events: none;
+}
+
+:root[data-lamp='on'] .beam {
+  opacity: 1;
+}
+
+/* ── Papel ── */
+#scroller {
+  position: absolute;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  cursor: text;
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+  --now: calc(var(--rail) - var(--line));
+  --fade: linear-gradient(
+    transparent 0,
+    rgb(0 0 0 / var(--past)) 110px,
+    rgb(0 0 0 / var(--past)) var(--now),
+    #000 var(--now),
+    #000 var(--rail),
+    rgb(0 0 0 / 0.5) var(--rail)
+  );
+}
+
+#scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.reading #scroller {
+  --fade: linear-gradient(transparent 0, #000 110px);
+}
+
+.short #scroller {
+  --fade: linear-gradient(transparent 0, #000 44px);
+}
+
+.sheet {
+  position: relative;
+  width: min(38.4em, 100% - 48px); /* 64 letras de 0,6 em; con ch, Chrome mide antes de cargar la fuente */
+  margin: 0 auto;
+  padding: calc(var(--rail) - var(--line)) 0 calc(var(--vh) - var(--rail));
+  font-size: var(--size);
+}
+
+#text,
+#mirror {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  font: 400 var(--size) / var(--line) 'Courier Prime', 'Courier New', monospace;
+  letter-spacing: 0;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+  tab-size: 4;
+}
+
+#text {
+  min-height: var(--line);
+  overflow: hidden;
+  resize: none;
+  outline: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  caret-color: var(--ribbon);
+}
+
+#text::placeholder {
+  color: var(--ink);
+  opacity: 0.72;
+}
+
+#mirror {
+  position: absolute;
+  inset: calc(var(--rail) - var(--line)) 0 auto;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#mirror div {
+  min-height: var(--line);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--ribbon) 30%, transparent);
+}
+
+/* ── Carril y carrito ── */
+.rail {
+  position: absolute;
+  inset: var(--rail) 0 auto;
+  height: 6px;
+  background: linear-gradient(var(--metal), color-mix(in srgb, var(--metal) 70%, #fff) 45%, var(--metal) 60%);
+  pointer-events: none;
+}
+
+.carriage {
+  position: absolute;
+  left: 0;
+  top: calc(var(--rail) + 3px);
+  transform: translateX(var(--x));
+  transition: transform 0.09s ease-out;
+  pointer-events: none;
+}
+
+.body {
+  position: absolute;
+  left: -28px;
+  top: -10px;
+  width: 56px;
+  height: 21px;
+  border-radius: 11px;
+  background: linear-gradient(color-mix(in srgb, var(--shell) 80%, #fff), var(--shell));
+  box-shadow:
+    0 0 0 1px var(--shell-edge),
+    0 3px 7px rgb(0 0 0 / 0.28);
+}
+
+/* La rendija por la que sale la luz. */
+.body::before {
+  content: '';
+  position: absolute;
+  inset: 3px 12px auto;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--metal);
+  transition: background-color 0.3s;
+}
+
+:root[data-lamp='on'] .body::before {
+  background: #ffe08a;
+  box-shadow: 0 0 6px 1px #ffd772;
+}
+
+/* La horquilla que sujeta la cinta: enmarca el hueco de la siguiente letra. */
+.guide {
+  position: absolute;
+  left: -7px;
+  top: -19px;
+  width: 14px;
+  height: 11px;
+  border: solid var(--metal);
+  border-width: 0 2px 2px;
+  border-radius: 0 0 4px 4px;
+}
+
+.sweep .carriage,
+.sweep .beam {
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+.jump .carriage,
+.jump .beam {
+  transition-duration: 0s;
+}
+
+.reading .carriage {
+  opacity: 0.45;
+}
+
+/* ── Controles ── */
+button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+button:hover {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+
+#text:focus-visible {
+  outline: 0;
+}
+
+.bar {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  transition: opacity 0.4s;
+}
+
+.bar p {
+  margin-right: 12px;
+}
+
+.writing .bar:not(:focus-within) {
+  opacity: 0.45;
+}
+
+.bar [aria-pressed='false'] {
+  opacity: 0.6;
+}
+
+#sound[aria-pressed='true'] .off,
+#sound[aria-pressed='false'] .on {
+  display: none;
+}
+
+#warning {
+  position: absolute;
+  top: calc(max(8px, env(safe-area-inset-top)) + 52px);
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 10px 16px;
+  transform: translateX(-50%);
+  border-radius: 8px;
+  background: var(--ribbon);
+  color: var(--day);
+}
+
+h2 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ── Notas ── */
+#notes {
+  position: absolute;
+  top: calc(max(8px, env(safe-area-inset-top)) + 52px);
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(var(--vh) - var(--rail) + 28px);
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  min-height: 150px;
+  padding: 4px 6px 14px 16px;
+  border-radius: 10px;
+  background: var(--day);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.22);
+}
+
+#notes textarea {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 10px 0 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: none;
+  color: inherit;
+  font: 16px/1.5 'Courier Prime', 'Courier New', monospace;
+}
+
+#notes textarea::placeholder {
+  color: inherit;
+  opacity: 0.7;
+}
+
+/* ── Menú ── */
+#menu {
+  width: min(380px, 100%);
+  max-width: none;
+  height: var(--vh);
+  max-height: none;
+  margin: var(--top) 0 0 auto;
+  padding: max(8px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) 20px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 0;
+  outline: 0;
+  background: var(--day);
+  color: var(--ink);
+}
+
+#menu::backdrop {
+  background: rgb(10 12 18 / 0.35);
+}
+
+#menu > h2 {
+  margin: 32px 0 10px;
+}
+
+.wide {
+  width: 100%;
+  padding: 0 14px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.pair {
+  display: flex;
+  gap: 10px;
+}
+
+.small {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+#docs {
+  padding: 0;
+  margin: 4px -10px 14px;
+  list-style: none;
+}
+
+#docs li {
+  display: flex;
+  align-items: center;
+}
+
+#docs .open {
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#docs [aria-current] {
+  font-weight: 700;
+}
+
+#docs .ask {
+  flex: 1;
+  padding: 0 10px;
+}
+
+#docs .choice {
+  padding: 0 10px;
+}
+
+.danger {
+  color: var(--ribbon);
+}
+
+fieldset {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  float: left;
+  width: 90px;
+  padding: 0;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-right: 20px;
+  cursor: pointer;
+}
+
+input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink);
+}
+
+@media (max-width: 700px) {
+  :root {
+    --size: 18px;
+    --line: 30px;
+  }
+
+  .body {
+    left: -22px;
+    width: 44px;
+  }
+
+  #notes {
+    inset: 0;
+    width: auto;
+    padding: max(8px, env(safe-area-inset-top)) 12px 16px 20px;
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before {
+    transition-duration: 0s !important;
+  }
+}
+
+/* Con el papel vacío, la horquilla taparía la primera letra de la invitación. */
+#app:has(#text:placeholder-shown) .guide {
+  opacity: 0;
+}
