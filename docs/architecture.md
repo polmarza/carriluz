@@ -1,136 +1,77 @@
 # Arquitectura técnica
 
-<!-- Documento vivo. Actualizar cada vez que cambie el stack, la estructura de carpetas
-     o cualquier decisión técnica relevante.
-     Los cambios deben registrarse también en changelog/. -->
-
----
-
 ## Stack seleccionado
-
-<!-- Lista el stack con justificación breve de cada decisión.
-     Ejemplo:
-     - **Next.js 14 (App Router):** Server Components para reducir bundle, mejor SEO.
-     - **Supabase:** Base de datos + Auth + Storage en un solo servicio, bien integrado con Next.js.
-     - **Tailwind CSS + shadcn/ui:** Velocidad de desarrollo sin sacrificar personalización.
-     - **Vercel:** Despliegue zero-config para Next.js, previews por rama. -->
 
 | Capa | Tecnología | Justificación |
 |------|-----------|---------------|
-| Framework | <!-- --> | <!-- --> |
-| Base de datos | <!-- --> | <!-- --> |
-| Autenticación | <!-- --> | <!-- --> |
-| Estilos | <!-- --> | <!-- --> |
-| Despliegue | <!-- --> | <!-- --> |
+| App | TypeScript sin framework | Una sola pantalla: un framework pesaría más que la app |
+| Compilación | Vite | Servidor de desarrollo y salida estática |
+| Datos | `localStorage` | Guardado síncrono, fiable al cerrar la pestaña. Sin servidor |
+| Sonido | Web Audio | Sonidos generados por código, sin archivos ni licencias |
+| Sin conexión | Service worker propio | Unas 30 líneas; se genera al compilar |
+| Tests | Vitest y Playwright | Lógica pura por un lado; navegador real por otro |
+| Despliegue | Vercel | Sitio estático en un subdominio propio |
 
----
+No hay autenticación, base de datos, integraciones externas ni variables de entorno.
 
-## Diagrama de componentes
-
-<!-- Diagrama en Mermaid que muestre cómo interactúan los componentes principales.
-     Ejemplo:
-     ```mermaid
-     graph TD
-       Client[Navegador] --> NextJS[Next.js App]
-       NextJS --> Supabase[Supabase API]
-       Supabase --> DB[(PostgreSQL)]
-       Supabase --> Storage[Storage]
-       NextJS --> Resend[Resend API]
-     ```
--->
+## Cómo funciona el editor
 
 ```mermaid
 graph TD
-  A[Reemplaza este diagrama con el real]
+  T[textarea nativo] -->|input / selectionchange| E[editor.ts]
+  E --> M[espejo invisible por párrafos]
+  M -->|posición exacta del cursor| E
+  E -->|scrollTop| P[papel]
+  E -->|transform| C[carrito y haz]
+  T -->|input| S[sound.ts]
+  T -->|input| G[store.ts]
 ```
 
----
+- Se escribe en un `<textarea>` nativo: teclados móviles, acentos, dictado, deshacer y corrector
+  funcionan como en cualquier campo.
+- Un espejo con la misma tipografía y ancho sirve para medir dónde está el cursor. Va dividido en
+  párrafos y solo se actualizan los que cambian, para que los textos largos no se arrastren.
+- El sonido sale del evento `input`, no de `keydown`: los teclados de Android no informan de la tecla.
+- La altura útil se toma de `visualViewport`, porque en iOS el teclado tapa la página sin encogerla.
 
 ## Estructura de carpetas
 
-<!-- Documenta la estructura real del proyecto con una línea de descripción por carpeta.
-     Ejemplo:
-     ```
-     src/
-     ├── app/              → Rutas (App Router de Next.js)
-     │   ├── (auth)/       → Rutas protegidas por autenticación
-     │   └── api/          → Route handlers
-     ├── components/
-     │   ├── ui/           → Componentes base (shadcn/ui)
-     │   └── [feature]/    → Componentes específicos de cada feature
-     ├── lib/
-     │   ├── supabase/     → Cliente Supabase y helpers
-     │   └── utils/        → Funciones utilitarias
-     ├── hooks/            → Custom hooks de React
-     └── types/            → Tipos TypeScript compartidos
-     ``` -->
-
----
-
-## Estrategia de autenticación
-
-<!-- Explica cómo funciona la autenticación.
-     Qué proveedor, qué flujo (magic link, OAuth, password), cómo se gestiona la sesión,
-     cómo se protegen las rutas. -->
-
----
-
-## Integraciones externas
-
-<!-- Lista de servicios de terceros con descripción de para qué se usan y cómo se integran.
-     Ejemplo:
-     - **Resend:** Envío de emails transaccionales. Se llama desde server actions.
-     - **Stripe:** Pagos. Webhooks procesados en /api/webhooks/stripe. -->
-
----
+```
+index.html          → estructura de la pantalla
+src/main.ts         → conecta las piezas y la interfaz
+src/editor.ts       → medición del cursor, papel y carrito
+src/text.ts         → lógica pura: palabras, tipo de pulsación, título, nombre de archivo
+src/store.ts        → documentos y ajustes en localStorage
+src/sound.ts        → sintetizador de tecleo
+src/i18n.ts         → textos en español e inglés
+src/styles.css      → estilos y temas
+public/             → iconos y manifiesto de instalación
+tests/unit/         → Vitest
+tests/e2e/          → Playwright
+```
 
 ## MCPs del proyecto
 
-<!-- Servidores MCP configurados para trabajar con este proyecto desde el agente de código.
-     Rellenar al configurarlos (ver "Protocolo de MCPs" en AGENTS.md o la skill /mcp-setup).
-
-     Alcances posibles:
-     - user     → global del usuario, no vive en el repo
-     - project  → definido en .mcp.json, commiteado, lo hereda el equipo
-     - local    → solo para ese usuario y solo en este proyecto
-
-     Ejemplo:
-     | Servidor | Alcance | Para qué se usa | Variables necesarias |
-     |----------|---------|-----------------|----------------------|
-     | supabase | project | Consultar esquema y aplicar migraciones sin salir del editor | SUPABASE_ACCESS_TOKEN |
-     | resend   | project | Enviar emails de prueba y revisar entregas | RESEND_API_KEY |
-     | sentry   | user    | Revisar errores de producción | — (OAuth vía /mcp) |
--->
-
-| Servidor | Alcance | Para qué se usa | Variables necesarias |
-|----------|---------|-----------------|----------------------|
-| <!-- --> | <!-- --> | <!-- --> | <!-- --> |
-
-<!-- Recordatorio: las claves reales nunca van en .mcp.json. Se referencian como ${VARIABLE}
-     y el valor vive en .env.local o en el entorno del shell. -->
-
----
+Ninguno.
 
 ## Estrategia de despliegue
 
-<!-- Describe el flujo desde desarrollo hasta producción.
-     Ramas, entornos (local / staging / producción), CI/CD si existe, variables de entorno por entorno.
-
-     Deja escrito también **quién despliega y con qué comando**. El agente no publica por su cuenta
-     (ver "Límites de ejecución" en AGENTS.md): puede dejarlo todo preparado y explicado, pero el
-     botón lo pulsa una persona. Tener el procedimiento documentado aquí es lo que hace que esa
-     separación no cueste tiempo. -->
-
----
+`vercel.json` define la compilación, la carpeta `dist/` y las cabeceras de seguridad. `pnpm preview`
+aplica esas mismas cabeceras, así que los tests las comprueban. El despliegue y el subdominio los
+lanza una persona; los pasos están en el `README.md`.
 
 ## Decisiones técnicas relevantes
 
-<!-- Registro de decisiones arquitectónicas importantes con su razonamiento.
-     Útil para no repetir debates ya resueltos.
-     Formato sugerido:
-     
-     ### [Fecha] — [Título de la decisión]
-     **Contexto:** por qué surgió la decisión
-     **Opciones consideradas:** qué alternativas se evaluaron
-     **Decisión:** qué se eligió
-     **Consecuencias:** qué implica a futuro -->
+### 2026-12-25 — Web instalable en lugar de app nativa
+**Decisión:** una sola base para ordenador y móvil, instalable desde el navegador.
+**Consecuencias:** sin tiendas ni firmas. Los textos dependen del almacenamiento del navegador: Safari
+puede borrarlo tras siete días de uso del navegador sin abrir el sitio si no está instalado. La app
+pide almacenamiento persistente, y el README recomienda instalarla y descargar los textos importantes.
+
+### 2026-12-25 — Límite de longitud por documento
+**Contexto:** el navegador recalcula el textarea entero en cada tecla; el código propio añade menos de
+1 ms. Medido en un Mac, por tecla: con 20.000 palabras, 28 ms en Chromium y 9 en WebKit; con 50.000,
+65 y 20; con 100.000, 170 y 57.
+**Decisión:** aceptarlo y recomendar un documento por capítulo.
+**Consecuencias:** para manuscritos enteros en un solo documento habría que trocear el campo de texto, a
+costa de complicar deshacer y seleccionar.
